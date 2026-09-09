@@ -1,4 +1,15 @@
-// v3.2.32-maps-i18n — 0804 Maps in PContext i18n SHARED-TEMPLATE family.
+// v3.2.33-maps-i18n — 0804 Maps in PContext i18n SHARED-TEMPLATE family.
+//
+// v3.2.33 changes vs v3.2.32 — MODE-SELECTOR LABEL, QUOTED-SENTENCE FORM:
+//   Newer saved Gemini pages phrase the mode-selector button's aria-label as a
+//   full sentence with the mode name quoted at the end, e.g.
+//     'Open the mode selector; the current mode is "Nippon - Prod Frozen - Fast".'
+//   extractModeSelectorModel previously returned the WHOLE sentence, so the
+//   model-identity comparison saw "Open the mode selector; …" and raised a
+//   false "uploaded HTML doesn't match the model assigned" error (seen on 939
+//   task with M2_D1_226.html). The extractor now prefers the trailing quoted
+//   segment (straight/curly/CJK quotes) before the legacy ", currently X" and
+//   "…: X" phrasings, which are unchanged for older pages.
 //
 // v3.2.24 changes vs v3.2.23 — DEBUG-AS-DRIVE-LINK protocol:
 //   This batch family requires each per-turn debug to be saved as a Drive
@@ -619,6 +630,12 @@ async function validate(conversationData) {
     aria = decodeHtmlEntities(aria).trim();
     if (aria) {
       let candidate = aria;
+      // v3.2.33: newer saved pages phrase the button label as a sentence with the
+      // mode name QUOTED at the end — e.g. 'Open the mode selector; the current
+      // mode is "Nippon - Prod Frozen - Fast".' Prefer the quoted segment; the
+      // older ", currently X" / "…: X" phrasings below still handle legacy pages.
+      const qm = candidate.match(/["“”„«]([^"“”„«»]{2,80})["“”»]\s*[.。]?\s*$/);
+      if (qm) candidate = qm[1];
       const cm = candidate.match(/,\s*currently\s+([\s\S]+)$/i);
       if (cm) candidate = cm[1];
       const after = candidate.includes(':') ? candidate.slice(candidate.lastIndexOf(':') + 1) : candidate;
@@ -2218,7 +2235,7 @@ async function validate(conversationData) {
     }
   }
 
-  logs.push('Debug info validation complete (v3.2.32-maps-i18n).');
+  logs.push('Debug info validation complete (v3.2.33-maps-i18n).');
 }
 
 // ===========================================================================

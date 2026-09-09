@@ -1,9 +1,9 @@
-// v1.1.0-continuity-en-us — 0824 Continuity (en-US) - Turing Duplicate (projectId 939).
+// v1.1.1-continuity-en-us — 0824 Continuity (en-US) - Turing Duplicate (projectId 939).
 //
 // GENERATED FILE — do not edit by hand. Rebuild with: node scripts/build-939.mjs
 // Composed from:
 //   - parts/continuity-checks.js            (F1–F7 continuity checks -> validateContinuity)
-//   - ../903-ko-kr/validation.js            (v3.2.32 debug/HTML/identity pipeline -> validate903, verbatim)
+//   - ../903-ko-kr/validation.js            (v3.2.33 debug/HTML/identity pipeline -> validate903, verbatim)
 //
 // 939 is a duplicate spun off from 903 and must verify BOTH:
 //   (1) the F1–F7 form-completeness / gate / coherence criteria, AND
@@ -19,7 +19,7 @@ async function validate(conversationData) {
   } catch (e) {
     errors.push('Continuity-checks error: ' + (e && e.message ? e.message : String(e)));
   }
-  // (2) 903 v3.2.32 pipeline (debug/HTML/identity). In the tool runtime this fetches the
+  // (2) 903 v3.2.33 pipeline (debug/HTML/identity). In the tool runtime this fetches the
   //     linked Drive artifacts; content/identity findings are raised on the fetched text.
   try {
     await validate903(conversationData);
@@ -27,18 +27,23 @@ async function validate(conversationData) {
     errors.push('903-pipeline error: ' + (e && e.message ? e.message : String(e)));
   }
   // Suppress the 903 HTML model-identity FALSE POSITIVE for 939: the saved Gemini page shows
-  // the Gemini-UI codename ("Nippon - …") while the form assigns the platform name
-  // ("Mode 23 -> …"). Same model, different naming layer. Drop the finding ONLY when the
-  // on-page and assigned names share the discriminating suffix (Ramen (top-20) / Prod Frozen)
-  // — a genuine swap (suffix differs) still fires.
+  // the Gemini-UI codename ("Nippon - …", = PContext mode 23) while the form assigns the
+  // platform name ("Mode 23 -> …"). Same model, different naming layer. Drop the finding ONLY
+  // when the on-page and assigned names share the discriminating suffix (Ramen (top-20) /
+  // Prod Frozen) — a genuine swap (suffix differs) still fires.
+  // v1.1.1: the on-page label may be the WHOLE aria-label sentence with the mode name quoted
+  // inside it ('Open the mode selector; the current mode is "Nippon - Prod Frozen - Fast".'),
+  // so (a) the message parse tolerates nested quotes and (b) a trailing quoted segment is
+  // unwrapped before the suffix comparison.
   {
+    const unquote = (s) => { const q = String(s).match(/["“”„«]([^"“”„«»]{2,80})["“”»]\s*[.。]?\s*$/); return q ? q[1] : String(s); };
     const stripPrefix = (s) => String(s).replace(/^\s*[^-→⇒>]+?\s*(?:->|→|⇒|>|-)\s*/, '');
-    const canon = (s) => stripPrefix(s).normalize('NFC').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    const canon = (s) => stripPrefix(unquote(String(s).trim())).normalize('NFC').toLowerCase().replace(/[^a-z0-9]+/g, '');
     for (let i = errors.length - 1; i >= 0; i--) {
       const m = errors[i];
       if (!/uploaded HTML (?:doesn't match the model assigned|is actually the other model)/.test(m)) continue;
-      const on = (m.match(/shows model "([^"]+)"/) || [])[1];
-      const exp = (m.match(/(?:expected|was assigned) "([^"]+)"/) || [])[1];
+      const on = (m.match(/shows model "([\s\S]*?)";\s*(?:expected|Model [AB] was assigned)/) || m.match(/shows model "([^"]+)"/) || [])[1];
+      const exp = (m.match(/(?:expected|was assigned) "([^"]+)"\.?(?:\s*\||\s*$)/) || m.match(/(?:expected|was assigned) "([^"]+)"/) || [])[1];
       if (on && exp && canon(on) && canon(on) === canon(exp)) {
         logs.push('Suppressed HTML-identity mismatch (Gemini-UI codename vs form name; model suffix matches): ' + m.slice(0, 160));
         errors.splice(i, 1);
@@ -382,9 +387,20 @@ async function validateContinuity(conversationData) {
 }
 
 // ======================================================================
-// PART 2 — embedded 903 v3.2.32 pipeline (source: 903-ko-kr/validation.js, verbatim)
+// PART 2 — embedded 903 v3.2.33 pipeline (source: 903-ko-kr/validation.js, verbatim)
 // ======================================================================
-// v3.2.32-maps-i18n — 0804 Maps in PContext i18n SHARED-TEMPLATE family.
+// v3.2.33-maps-i18n — 0804 Maps in PContext i18n SHARED-TEMPLATE family.
+//
+// v3.2.33 changes vs v3.2.32 — MODE-SELECTOR LABEL, QUOTED-SENTENCE FORM:
+//   Newer saved Gemini pages phrase the mode-selector button's aria-label as a
+//   full sentence with the mode name quoted at the end, e.g.
+//     'Open the mode selector; the current mode is "Nippon - Prod Frozen - Fast".'
+//   extractModeSelectorModel previously returned the WHOLE sentence, so the
+//   model-identity comparison saw "Open the mode selector; …" and raised a
+//   false "uploaded HTML doesn't match the model assigned" error (seen on 939
+//   task with M2_D1_226.html). The extractor now prefers the trailing quoted
+//   segment (straight/curly/CJK quotes) before the legacy ", currently X" and
+//   "…: X" phrasings, which are unchanged for older pages.
 //
 // v3.2.24 changes vs v3.2.23 — DEBUG-AS-DRIVE-LINK protocol:
 //   This batch family requires each per-turn debug to be saved as a Drive
@@ -1005,6 +1021,12 @@ async function validate903(conversationData) {
     aria = decodeHtmlEntities(aria).trim();
     if (aria) {
       let candidate = aria;
+      // v3.2.33: newer saved pages phrase the button label as a sentence with the
+      // mode name QUOTED at the end — e.g. 'Open the mode selector; the current
+      // mode is "Nippon - Prod Frozen - Fast".' Prefer the quoted segment; the
+      // older ", currently X" / "…: X" phrasings below still handle legacy pages.
+      const qm = candidate.match(/["“”„«]([^"“”„«»]{2,80})["“”»]\s*[.。]?\s*$/);
+      if (qm) candidate = qm[1];
       const cm = candidate.match(/,\s*currently\s+([\s\S]+)$/i);
       if (cm) candidate = cm[1];
       const after = candidate.includes(':') ? candidate.slice(candidate.lastIndexOf(':') + 1) : candidate;
@@ -2604,7 +2626,7 @@ async function validate903(conversationData) {
     }
   }
 
-  logs.push('Debug info validation complete (v3.2.32-maps-i18n).');
+  logs.push('Debug info validation complete (v3.2.33-maps-i18n).');
 }
 
 // ===========================================================================
@@ -2804,4 +2826,8 @@ function adaptIfRunnerSchema(conv) {
   }
 
   return { conversation_data, csv_data };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { validate, adaptIfRatingsArraySchema, adaptIfNewSchema, adaptIfRunnerSchema };
 }

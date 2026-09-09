@@ -43,7 +43,7 @@
 
 ## 0b. Inherited 903 criteria (this project = duplicate of 903)
 
-939 is a duplicate spun off from **903** and must ALSO verify 903's `v3.2.32` criteria. The
+939 is a duplicate spun off from **903** and must ALSO verify 903's `v3.2.33` criteria. The
 deployable `validation.js` is **generated** (`node scripts/build-939.mjs`) by composing
 `parts/continuity-checks.js` (F1–F7) with **903's script embedded verbatim** (as `validate903`).
 So 939 additionally enforces, on the fetched debug/HTML: content anchoring (Check A/B/C),

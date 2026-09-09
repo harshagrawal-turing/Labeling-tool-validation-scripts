@@ -1,7 +1,7 @@
 # Golden sample data — labeling-g / 903-ko-kr
 
 Drop **sample task payloads** here as `.txt` (or `.json`) files, one task per file, to eyeball
-what `v3.2.32-maps-i18n` reports on real-looking data. No assertions — the runner just runs
+what `v3.2.33-maps-i18n` reports on real-looking data. No assertions — the runner just runs
 them and prints the findings. (Asserted cases live in `../fixtures/cases.json`.)
 
 ## Format
