@@ -26,6 +26,11 @@ rejects it at save time otherwise). Full contract, globals, and data shapes:
 [docs/CONVENTIONS.md](docs/CONVENTIONS.md). Our local wrapper
 ([scripts/wrapper.mjs](scripts/wrapper.mjs)) mirrors the tool's sandbox so local == production.
 
+Scripts that read linked artifacts use the sandbox's two fetch functions —
+`fetchDriveData(link, { as })` and `fetchGcsData(link, { as })`, where `as` is `'file'`,
+`'zip'` or `'folder'`. Local fixture folders stand in for them so tests run offline; both are
+covered in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
+
 ## Layout
 
 ```
@@ -38,10 +43,17 @@ instances/
         requirements.md        what the validation must enforce (the spec)
         metadata.yml           owner, tool URL/id, task type, status, deploy info
         fixtures/cases.json    conversationData samples + expected errors/warnings
+        fixtures/{artifacts,gcs,zips,folders}/   offline stand-ins for the fetch layer
         golden/                sample task payloads (.txt) to run & eyeball — no assertions
-templates/                     scaffold copied when creating a new project
+        golden/{artifacts,gcs,zips,folders}/     same stand-ins for golden runs
+      <project-slug>/          a project reviewed in several pipelines instead (mirrors
+        pipelines/             agentic-reviewer-qd): the project folder holds nothing but
+          <pipeline>-<id>/     pipelines/, and each pipeline holds the same files as a
+            validation.js …    project-level script above
+templates/                     scaffold copied when creating a new project or pipeline
 scripts/
-  new-project.mjs              scaffold a new project
+  new-project.mjs              scaffold a new project, or a pipeline inside one
+  targets.mjs                  where scripts live: project- or pipeline-level ids
   wrapper.mjs                  local mirror of the tool's sandbox
   run-tests.mjs                run all fixtures through the wrapper
   run-golden.mjs               run a project's golden/*.txt samples & print findings
@@ -61,11 +73,18 @@ npm install    # only needed for `npm run report` (xlsx). Tests need no deps.
    ```bash
    node scripts/new-project.mjs labeling-g my-project-slug
    ```
+   or, for one pipeline of a project:
+   ```bash
+   node scripts/new-project.mjs labeling-eval 198-terminal-bench-science my-pipeline-1234
+   ```
+   Every tool below takes the same id: `instance/project` for a project-level script,
+   `instance/project/pipeline` for a pipeline-level one.
 2. **Edit** `validation.js`, keep `requirements.md` in sync, add cases to `fixtures/cases.json`.
 3. **Test** before deploying:
    ```bash
    npm test                              # all projects
-   npm test -- labeling-g/my-project     # one project
+   npm test -- labeling-g/my-project     # one project (all its pipelines, if it has them)
+   npm test -- labeling-eval/198-terminal-bench-science/task-data-validation-1128   # one pipeline
    ```
 4. **Eyeball sample data** — paste a task payload into `golden/*.txt` and run it:
    ```bash
