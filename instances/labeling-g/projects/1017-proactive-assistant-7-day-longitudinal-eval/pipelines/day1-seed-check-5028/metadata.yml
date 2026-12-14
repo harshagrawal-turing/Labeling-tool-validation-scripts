@@ -1,0 +1,27 @@
+# Pipeline metadata — keep in sync with the live tool.
+instance: labeling-g
+slug: 1017-proactive-assistant-7-day-longitudinal-eval
+pipeline: day1-seed-check-5028
+display_name: "582264789 | EVAL - Proactive Assistant - 7-Day Longitudinal Proactive Eval — Day 1 Seed Check"
+task_type: proactive-assistant-7-day-eval
+owner:                          # who maintains this script
+tool_url:
+tool_project_id: 1017
+tool_pipeline_id: 5028
+status: draft                   # draft | active | deprecated
+
+deployed:
+  version: 0                    # bump each time you paste into the tool
+  date:                         # YYYY-MM-DD it was last pasted
+  by:                           # who deployed it
+  commit:                       # git commit that was deployed (git rev-parse --short HEAD)
+
+notes: |
+  GENERATED. validation.js is pa7d-validator-seed1 v1.13.18, imported from the 8 Dec 2026 bundle
+  (1017-qds-and-scripts-08dec-r2). It is built from src/validator.template.js +
+  src/field_catalogue.json + src/project-config-id-1017.json by build_validator.py, which are
+  NOT in this repo: hand edits die on the next build. The v1.13.17 and v1.13.18 edits that must also
+  be applied to src/validator.template.js are in agentic-reviewer-qd, under the 1017 project's patches/.
+  Matching QD prompts: agentic-reviewer-qd, instances/labeling-g/projects/
+  proactive-assistant-7-day-longitudinal-proactive-eval-1017/pipelines/Day 1 Seed Check-5028/.
+  fixtures/cases.json is empty: no test cases yet.
