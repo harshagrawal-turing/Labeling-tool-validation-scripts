@@ -1,24 +1,10 @@
-# Requirements — labeling-g / 1017-proactive-assistant-7-day-longitudinal-eval/task-completion-5003
+# Requirements - labeling-g / 1017-proactive-assistant-7-day-longitudinal-eval / task-completion-5003
 
-> The spec the validation script enforces. Each rule here should have at least one
-> matching case in `fixtures/cases.json`.
-
-## Context
-
-- **Task type:**
-- **Source of truth:** (link to the labeling guidelines / requirement doc, if external)
-
-## Validation rules
-
-| # | Rule | Error message | Severity |
-|---|------|---------------|----------|
-| 1 | e.g. every task must have a label | `label is required` | error |
-| 2 |  |  |  |
-
-## Out of scope / known exceptions
-
--
+> Trigger 5003 is the batch re-run path of Task Completion (created 3 Dec 2026, all 8 completion
+> judges). It runs the same `pa7d-validator-completion` script as 5001, so it has the same
+> requirements: see [task-completion-5001/requirements.md](../task-completion-5001/requirements.md).
+> Keep `validation.js` here byte-identical to 5001's; any change to one is made to both.
 
 ## Change notes
 
-- YYYY-MM-DD — initial version.
+- 2026-12-14 - first version; same requirements as 5001.
