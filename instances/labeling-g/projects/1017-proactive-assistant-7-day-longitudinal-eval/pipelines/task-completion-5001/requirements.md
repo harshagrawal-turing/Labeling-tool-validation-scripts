@@ -9,7 +9,7 @@
 
 ## Context
 
-- **Script:** `pa7d-validator-completion` v1.13.18, a generated file (built from `src/validator.template.js` +
+- **Script:** `pa7d-validator-completion` v1.13.19 (v1.13.18 plus patch_v11319), a generated file (built from `src/validator.template.js` +
   `src/field_catalogue.json` + `src/project-config-id-1017.json` by `build_validator.py`; none of
   them is in this repo). Hand edits are lost on the next build.
 - **Breakpoint:** Submit Evaluation.
@@ -26,7 +26,7 @@ across both stages. Days 1-4 are re-checked: if the breakpoint says they are loc
 errors are shown and each fix names the unlock. A task with no Days 5-7 daily answers and no weekly
 answers means the script is on the wrong pipeline: one lead warning, nothing else.
 
-Checks (current, v1.13.18): the Day 4 checkpoint checks applied to Days 5-7 (message forms, Q7 gate,
+Checks (current, v1.13.19; v1.13.18 plus the supporting-screenshot note): the Day 4 checkpoint checks applied to Days 5-7 (message forms, Q7 gate,
 value coherence, daily forms with three 12b day labels), plus the weekly answers: weekly counts
 against the logs, both seed records at final submission (the Day 1 pair and the mid-week pair, with
 their screenshot rules), assignment match, and the same 6a warning and notes and lead lines.
@@ -35,7 +35,7 @@ their screenshot rules), assignment match, and the same 6a warning and notes and
 
 | # | Change | Source | Status | Expected on test tasks |
 |---|---|---|---|---|
-| SC-1 | Port `patches/patch_v11317.py` and `patch_v11318.py` into `src/validator.template.js` before any rebuild. The scripts are generated; a rebuild from the current template drops the 8 Dec 6a warning and notes. | Handoffs 2, 3; bundle README | Needed | Rebuilt script equals v1.13.18 byte for byte (or differs only in its build stamp). |
+| SC-1 | Port `patches/patch_v11317.py`, `patch_v11318.py` and `patch_v11319.py` into `src/validator.template.js` before any rebuild. The scripts are generated; a rebuild from the current template drops the 8 Dec 6a warning and notes. | Handoffs 2, 3; bundle README | Needed | Rebuilt script equals v1.13.19 byte for byte (or differs only in its build stamp). |
 | SC-4 | Warning for consecutive message forms whose Time Seen is within 2 minutes (possible same-topic bubbles split into several forms; L1 one message = one form). Warning only: the judge decides whether they are one message. | Handoff 1 #8 | Draft | 507, 522, 565 warn; tasks with spaced messages do not. |
 | SC-5 | 13a sanity check: a weekly total of user-initiated interactions over 300 is a lead warning (never a block). What counts as an interaction is still an open client ruling (R12). | Handoff 1 #10 | Draft | 441 (13a = 1772) warns. |
 | SC-6 | Extend the study / gig term list behind the lead notes (messages and seed wording): Turing, Mercor, Handshake, micro1, Terac, Jibble, Snorkel, Deel, Codefeast, CrowdGen, Sovrano, Claru, Applause, Appen, TELUS, "789", "proactive-assistant-eval". Text only: screenshots are the judges' job. Follow ruling L4: minor background items are not flagged. | Handoff 1 #11 | Draft | 365, 522, 568 produce notes; no new block anywhere. |
@@ -61,6 +61,7 @@ their screenshot rules), assignment match, and the same 6a warning and notes and
 ## Change notes
 
 - 2026-12-14 - first version, from the merged handoff of 13 Dec 2026 (v1.13.18 imported unchanged).
+- 2026-12-14 - script v1.13.19 (`patches/patch_v11319.py` in agentic-reviewer-qd): the same file in a seed's request and action screenshot fields is now a note for the lead, not a block, so a rater can add supporting real-world action screenshots (including the request screenshot again). An action screenshot named before its seed day gets a note that it may be a supporting screenshot. Matches QD-8, QD-10 and QD-12 of 14 Dec. Port the patch into `src/validator.template.js` with SC-1 before any rebuild. Not deployed.
 
 ## User clarifications - 14 Dec 2026 (supersede conflicting proposals above)
 

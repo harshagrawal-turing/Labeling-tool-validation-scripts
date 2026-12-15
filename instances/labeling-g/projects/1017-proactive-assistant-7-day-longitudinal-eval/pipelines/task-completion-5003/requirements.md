@@ -8,6 +8,7 @@
 ## Change notes
 
 - 2026-12-14 - first version; same requirements as 5001.
+- 2026-12-14 - script v1.13.19 (`patches/patch_v11319.py` in agentic-reviewer-qd): the same file in a seed's request and action screenshot fields is now a note for the lead, not a block, so a rater can add supporting real-world action screenshots (including the request screenshot again). An action screenshot named before its seed day gets a note that it may be a supporting screenshot. Matches QD-8, QD-10 and QD-12 of 14 Dec. Port the patch into `src/validator.template.js` with SC-1 before any rebuild. Not deployed.
 
 ## User clarifications - 14 Dec 2026 (supersede conflicting proposals above)
 

@@ -17,10 +17,10 @@ deployed:
   commit:                       # git commit that was deployed (git rev-parse --short HEAD)
 
 notes: |
-  GENERATED. validation.js is pa7d-validator-seed v1.13.18, imported from the 8 Dec 2026 bundle
+  GENERATED. validation.js is pa7d-validator-seed v1.13.19: v1.13.18 from the 8 Dec 2026 bundle plus patch_v11319 (14 Dec 2026)
   (1017-qds-and-scripts-08dec-r2). It is built from src/validator.template.js +
   src/field_catalogue.json + src/project-config-id-1017.json by build_validator.py, which are
-  NOT in this repo: hand edits die on the next build. The v1.13.17 and v1.13.18 edits that must also
+  NOT in this repo: hand edits die on the next build. The v1.13.17, v1.13.18 and v1.13.19 edits that must also
   be applied to src/validator.template.js are in agentic-reviewer-qd, under the 1017 project's patches/.
   Matching QD prompts: agentic-reviewer-qd, instances/labeling-g/projects/
   proactive-assistant-7-day-longitudinal-proactive-eval-1017/pipelines/Day 4 Checkpoint-5019/.
